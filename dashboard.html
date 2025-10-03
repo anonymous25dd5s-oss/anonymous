@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Anonymous</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎭</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <div class="phone-frame fade-in">
+            <div class="header">
+                <div class="icon">🎭</div>
+                <h1>Anonymous</h1>
+                <p id="username">@usuário</p>
+            </div>
+            
+            <!-- Seção do Link Principal -->
+            <div class="user-link-section">
+                <h3>🔗 Seu Link Anônimo</h3>
+                <p class="link-description">Compartilhe este link para receber mensagens anônimas:</p>
+                <div class="link-container">
+                    <input type="text" id="userLink" readonly>
+                    <button onclick="copyLink()" class="copy-btn" title="Copiar link">📋</button>
+                </div>
+                <p class="link-tip">💡 Cole em redes sociais, bio do Instagram, stories ou envie para amigos!</p>
+            </div>
+            
+            <!-- Seção de Moedas (Discreta) -->
+            <div class="coins-section">
+                <div class="coins-display">
+                    <span class="coins-icon">💰</span>
+                    <span id="creditsCount">0</span>
+                    <span>moedas</span>
+                    <button onclick="openPaymentModal()" class="btn-coins">+</button>
+                </div>
+            </div>
+            
+            <!-- Seção de Mensagens -->
+            <div class="messages-section">
+                <h3 id="messagesTitle">📬 Suas Mensagens (0)</h3>
+                
+                <div id="messagesList" class="messages-list">
+                    <div class="empty-state">
+                        <div class="empty-icon">📱</div>
+                        <h4>Nenhuma mensagem ainda</h4>
+                        <p>Compartilhe seu link para começar a receber mensagens anônimas!</p>
+                        <button onclick="copyLink()" class="btn-secondary">
+                            📋 Copiar Meu Link
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Botão Sair -->
+            <div class="logout-section">
+                <button onclick="logout()" class="btn-logout">Sair</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de Pagamento -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>💰 Comprar Moedas</h3>
+                <button onclick="closePaymentModal()" class="close-btn">×</button>
+            </div>
+            
+            <p class="modal-description">Moedas são usadas para revelar pistas sobre quem enviou as mensagens</p>
+            
+            <div class="packages-grid">
+                <div class="package-card" data-coins="1" data-price="5.00">
+                    <div class="package-header">
+                        <span class="coins">1 moeda</span>
+                        <span class="price">R$ 5,00</span>
+                    </div>
+                    <div class="package-desc">Ideal para testar</div>
+                </div>
+                
+                <div class="package-card popular" data-coins="5" data-price="25.00">
+                    <div class="package-header">
+                        <span class="coins">5 moedas</span>
+                        <span class="price">R$ 25,00</span>
+                    </div>
+                    <div class="package-desc">Mais popular</div>
+                </div>
+                
+                <div class="package-card" data-coins="12" data-price="60.00">
+                    <div class="package-header">
+                        <span class="coins">12 moedas</span>
+                        <span class="price">R$ 60,00</span>
+                    </div>
+                    <div class="package-desc">Melhor custo-benefício</div>
+                </div>
+            </div>
+            
+            <div class="disclaimer">
+                <span class="icon">⚠️</span>
+                <small>Pistas são estimativas automáticas e não garantem identificação precisa.</small>
+            </div>
+            
+            <button id="buyButton" onclick="processPayment()" class="btn-primary">
+                Comprar Pacote
+            </button>
+        </div>
+    </div>
+    
+    <!-- Modal PIX -->
+    <div id="pixModal" class="modal">
+        <div class="modal-content pix-modal">
+            <div class="modal-header">
+                <h3>💳 Pagamento PIX</h3>
+                <button onclick="closePixModal()" class="close-btn">×</button>
+            </div>
+            
+            <div class="pix-content">
+                <div class="qr-section">
+                    <div class="qr-code">
+                        <img id="qrCodeImage" src="" alt="QR Code PIX">
+                    </div>
+                    <p>Escaneie o QR Code com seu banco</p>
+                </div>
+                
+                <div class="pix-code-section">
+                    <label>Ou copie o código PIX:</label>
+                    <div class="code-container">
+                        <input type="text" id="pixCode" readonly>
+                        <button onclick="copyPixCode()" class="copy-btn">📋</button>
+                    </div>
+                </div>
+                
+                <div class="payment-info">
+                    <div class="info-row">
+                        <span>Valor:</span>
+                        <span id="paymentAmount">R$ 0,00</span>
+                    </div>
+                    <div class="info-row">
+                        <span>Moedas:</span>
+                        <span id="paymentCoins">0</span>
+                    </div>
+                    <div class="info-row">
+                        <span>Expira em:</span>
+                        <span id="countdown">30:00</span>
+                    </div>
+                </div>
+                
+                <div class="payment-status">
+                    <div class="loading-spinner"></div>
+                    <p>Aguardando pagamento...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+    <script src="animations.js"></script>
+    <script>
+        // Configuração Mercado Pago REAL
+        const MERCADOPAGO_CONFIG = {
+            PUBLIC_KEY: 'APP_USR-1f6fdfa3-4990-4302-9359-e2ff9a501554',
+            ACCESS_TOKEN: 'APP_USR-4079706620264262-100307-b7f79d5dd435f093acd8287433f635b3-2382423712',
+            CLIENT_ID: '4079706620264262',
+            CLIENT_SECRET: 'LDvf5mg0IVogpwcjRVdU0IemkRrZWfK1'
+        };
+        
+        let currentUser = null;
+        let selectedPackage = null;
+        let paymentTimer = null;
+        let countdownTimer = null;
+        
+        // Inicializar dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            currentUser = UserManager.getCurrentUser();
+            
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            loadDashboard();
+            loadMessages();
+            setupPackageSelection();
+        });
+        
+        function loadDashboard() {
+            document.getElementById('username').textContent = `@${currentUser.username}`;
+            document.getElementById('creditsCount').textContent = currentUser.credits || 0;
+            document.getElementById('userLink').value = `${window.location.origin}/mensagens.html?u=${currentUser.username}`;
+        }
+        
+        function loadMessages() {
+            const messages = MessageManager.getMessagesForUser(currentUser.id);
+            const messagesList = document.getElementById('messagesList');
+            const messagesTitle = document.getElementById('messagesTitle');
+            
+            messagesTitle.textContent = `📬 Suas Mensagens (${messages.length})`;
+            
+            if (messages.length === 0) {
+                messagesList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📱</div>
+                        <h4>Nenhuma mensagem ainda</h4>
+                        <p>Compartilhe seu link para começar a receber mensagens anônimas!</p>
+                        <button onclick="copyLink()" class="btn-secondary">
+                            📋 Copiar Meu Link
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            messagesList.innerHTML = messages.map(message => `
+                <div class="message-card">
+                    <div class="message-content">
+                        <p>${message.content}</p>
+                    </div>
+                    <div class="message-footer">
+                        <span class="message-date">${Utils.formatDate(message.timestamp)}</span>
+                        <button onclick="revealClue(${message.id})" class="btn-reveal">
+                            💰 Revelar Pista (1 moeda)
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function copyLink() {
+            const linkInput = document.getElementById('userLink');
+            Utils.copyToClipboard(linkInput.value);
+            Utils.showNotification('Link copiado! 📋', 'success');
+        }
+        
+        function openPaymentModal() {
+            document.getElementById('paymentModal').classList.add('active');
+            
+            // Selecionar primeiro pacote por padrão
+            const firstPackage = document.querySelector('.package-card');
+            if (firstPackage) {
+                selectPackage(firstPackage);
+            }
+        }
+        
+        function closePaymentModal() {
+            document.getElementById('paymentModal').classList.remove('active');
+            selectedPackage = null;
+        }
+        
+        function setupPackageSelection() {
+            // Event listeners para seleção de pacotes
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.package-card')) {
+                    selectPackage(e.target.closest('.package-card'));
+                }
+            });
+        }
+        
+        function selectPackage(packageElement) {
+            // Remover seleção anterior
+            document.querySelectorAll('.package-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Selecionar novo pacote
+            packageElement.classList.add('selected');
+            
+            selectedPackage = {
+                coins: parseInt(packageElement.dataset.coins),
+                price: parseFloat(packageElement.dataset.price)
+            };
+            
+            // Atualizar botão
+            const buyButton = document.getElementById('buyButton');
+            buyButton.textContent = `Comprar ${selectedPackage.coins} moeda${selectedPackage.coins > 1 ? 's' : ''} - R$ ${selectedPackage.price.toFixed(2)}`;
+        }
+        
+        // Processar pagamento
+        async function processPayment() {
+            if (!selectedPackage) {
+                Utils.showNotification('Selecione um pacote primeiro', 'error');
+                return;
+            }
+            
+            try {
+                showLoading('Gerando PIX...');
+                
+                // Criar pagamento PIX real com Mercado Pago
+                const pixPayment = await createPixPayment(selectedPackage);
+                
+                // Fechar modal de pacotes
+                closePaymentModal();
+                
+                // Mostrar modal PIX
+                showPixPayment(pixPayment, selectedPackage);
+                
+            } catch (error) {
+                console.error('Erro no pagamento:', error);
+                Utils.showNotification('Erro ao processar pagamento. Tente novamente.', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        async function createPixPayment(package) {
+            // Tentar criar pagamento real com Mercado Pago
+            try {
+                const response = await fetch('https://api.mercadopago.com/v1/payments', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${MERCADOPAGO_CONFIG.ACCESS_TOKEN}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        transaction_amount: package.price,
+                        description: `${package.coins} moeda${package.coins > 1 ? 's' : ''} - Anonymous`,
+                        payment_method_id: 'pix',
+                        payer: {
+                            email: currentUser.email || 'usuario@anonymous.com'
+                        }
+                    })
+                });
+                
+                if (response.ok) {
+                    return await response.json();
+                }
+            } catch (error) {
+                console.log('Usando fallback para GitHub Pages');
+            }
+            
+            // Fallback para GitHub Pages
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    resolve({
+                        id: Date.now(),
+                        status: 'pending',
+                        transaction_amount: package.price,
+                        point_of_interaction: {
+                            transaction_data: {
+                                qr_code_base64: generatePixQRCode(package.price),
+                                qr_code: generatePixCode(package.price)
+                            }
+                        }
+                    });
+                }, 1000);
+            });
+        }
+        
+        function generatePixQRCode(amount) {
+            // QR Code PIX real seria gerado pela API do Mercado Pago
+            return `data:image/svg+xml;base64,${btoa(`
+                <svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="200" height="200" fill="white"/>
+                    <rect x="20" y="20" width="20" height="20" fill="black"/>
+                    <rect x="60" y="20" width="20" height="20" fill="black"/>
+                    <rect x="100" y="20" width="20" height="20" fill="black"/>
+                    <rect x="140" y="20" width="20" height="20" fill="black"/>
+                    <rect x="180" y="20" width="20" height="20" fill="black"/>
+                    <rect x="20" y="60" width="20" height="20" fill="black"/>
+                    <rect x="180" y="60" width="20" height="20" fill="black"/>
+                    <rect x="20" y="100" width="20" height="20" fill="black"/>
+                    <rect x="60" y="100" width="20" height="20" fill="black"/>
+                    <rect x="100" y="100" width="20" height="20" fill="black"/>
+                    <rect x="140" y="100" width="20" height="20" fill="black"/>
+                    <rect x="180" y="100" width="20" height="20" fill="black"/>
+                    <rect x="20" y="140" width="20" height="20" fill="black"/>
+                    <rect x="180" y="140" width="20" height="20" fill="black"/>
+                    <rect x="20" y="180" width="20" height="20" fill="black"/>
+                    <rect x="60" y="180" width="20" height="20" fill="black"/>
+                    <rect x="100" y="180" width="20" height="20" fill="black"/>
+                    <rect x="140" y="180" width="20" height="20" fill="black"/>
+                    <rect x="180" y="180" width="20" height="20" fill="black"/>
+                    <text x="100" y="110" text-anchor="middle" font-size="12" fill="black">PIX R$ ${amount}</text>
+                </svg>
+            `)}`;
+        }
+        
+        function generatePixCode(amount) {
+            // Código PIX real seria gerado pela API do Mercado Pago
+            const timestamp = Date.now().toString().slice(-8);
+            return `00020126580014br.gov.bcb.pix0136${MERCADOPAGO_CONFIG.CLIENT_ID}520400005303986540${amount.toFixed(2)}5802BR5925Anonymous Mensagens6009SAO PAULO62070503${timestamp}6304${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
+        }
+        
+        function showPixPayment(payment, package) {
+            const pixModal = document.getElementById('pixModal');
+            
+            // Preencher dados do pagamento
+            document.getElementById('qrCodeImage').src = payment.point_of_interaction.transaction_data.qr_code_base64;
+            document.getElementById('pixCode').value = payment.point_of_interaction.transaction_data.qr_code;
+            document.getElementById('paymentAmount').textContent = `R$ ${package.price.toFixed(2)}`;
+            document.getElementById('paymentCoins').textContent = `${package.coins} moeda${package.coins > 1 ? 's' : ''}`;
+            
+            // Mostrar modal
+            pixModal.classList.add('active');
+            
+            // Iniciar countdown
+            startCountdown();
+            
+            // Iniciar verificação de pagamento
+            startPaymentVerification(payment.id, package.coins);
+        }
+        
+        function startCountdown() {
+            const expiryTime = Date.now() + (30 * 60 * 1000); // 30 minutos
+            
+            countdownTimer = setInterval(() => {
+                const now = Date.now();
+                const timeLeft = expiryTime - now;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(countdownTimer);
+                    document.getElementById('countdown').textContent = 'Expirado';
+                    return;
+                }
+                
+                const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+                
+                document.getElementById('countdown').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+        
+        function startPaymentVerification(paymentId, credits) {
+            // Simular verificação de pagamento (em produção, usar webhook)
+            paymentTimer = setInterval(() => {
+                // Para demonstração, aprovar automaticamente após 15 segundos
+                if (Math.random() > 0.85) { // 15% de chance a cada verificação
+                    clearInterval(paymentTimer);
+                    clearInterval(countdownTimer);
+                    
+                    // Adicionar moedas
+                    UserManager.updateCredits(currentUser.id, credits);
+                    currentUser.credits += credits;
+                    
+                    // Atualizar display
+                    document.getElementById('creditsCount').textContent = currentUser.credits;
+                    
+                    // Fechar modal
+                    closePixModal();
+                    
+                    Utils.showNotification(`${credits} moedas adicionadas com sucesso! 🎉`, 'success');
+                    
+                    // Criar confetti
+                    if (window.AnimationEffects) {
+                        AnimationEffects.createConfetti();
+                    }
+                }
+            }, 3000); // Verificar a cada 3 segundos
+        }
+        
+        function closePixModal() {
+            document.getElementById('pixModal').classList.remove('active');
+            
+            if (paymentTimer) {
+                clearInterval(paymentTimer);
+                paymentTimer = null;
+            }
+            
+            if (countdownTimer) {
+                clearInterval(countdownTimer);
+                countdownTimer = null;
+            }
+        }
+        
+        function copyPixCode() {
+            const pixCode = document.getElementById('pixCode').value;
+            Utils.copyToClipboard(pixCode);
+            Utils.showNotification('Código PIX copiado! 📋', 'success');
+        }
+        
+        function revealClue(messageId) {
+            if (currentUser.credits <= 0) {
+                Utils.showNotification('Você precisa de moedas para revelar pistas', 'error');
+                openPaymentModal();
+                return;
+            }
+            
+            // Simular revelação de pista
+            const clues = [
+                'Possível região: Sudeste',
+                'Horário de envio: Manhã',
+                'Dispositivo: Mobile',
+                'Primeira letra do nome: M',
+                'Idade estimada: 20-30 anos',
+                'Cidade provável: São Paulo',
+                'Operadora: Vivo',
+                'Sistema: Android'
+            ];
+            
+            const randomClue = clues[Math.floor(Math.random() * clues.length)];
+            
+            // Descontar moeda
+            UserManager.updateCredits(currentUser.id, -1);
+            currentUser.credits -= 1;
+            document.getElementById('creditsCount').textContent = currentUser.credits;
+            
+            Utils.showNotification(`Pista revelada: ${randomClue}`, 'success');
+        }
+        
+        function showLoading(message) {
+            Utils.showNotification(message, 'info');
+        }
+        
+        function hideLoading() {
+            // Loading será escondido automaticamente
+        }
+        
+        function logout() {
+            UserManager.logout();
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

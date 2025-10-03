@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enviar Mensagem - Anonymous</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎭</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <div class="phone-frame fade-in">
+            <div class="header">
+                <div class="icon">🎭</div>
+                <h1>Anonymous</h1>
+                <p id="targetUser">Envie uma mensagem anônima</p>
+            </div>
+            
+            <form id="messageForm">
+                <div class="form-group">
+                    <label for="message">Sua mensagem anônima</label>
+                    <textarea id="message" name="message" required 
+                              placeholder="Digite sua mensagem aqui..." 
+                              maxlength="500"></textarea>
+                    <div class="char-counter">
+                        <span id="charCount">0</span>/500 caracteres
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="captcha">Verificação (some os números):</label>
+                    <div class="captcha-container">
+                        <span id="captchaQuestion"></span>
+                        <input type="number" id="captcha" name="captcha" required 
+                               placeholder="?" min="0" max="20">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-primary" id="submitBtn">
+                    Enviar Mensagem
+                </button>
+            </form>
+            
+            <div class="privacy-notice">
+                <span class="icon">🔒</span>
+                <strong>Privacidade:</strong> Sua mensagem será enviada de forma completamente anônima. O destinatário não saberá quem enviou.
+            </div>
+            
+            <a href="index.html" class="back-link">← Voltar ao início</a>
+        </div>
+    </div>
+    
+    <!-- Modal de Sucesso -->
+    <div class="modal" id="successModal">
+        <div class="modal-content success-modal">
+            <div style="font-size: 48px; color: #4CAF50; margin-bottom: 15px;">✅</div>
+            <h3 style="color: #4CAF50; margin-bottom: 10px;">Mensagem Enviada!</h3>
+            <p style="color: #cccccc; margin-bottom: 20px;">
+                Sua mensagem anônima foi enviada com sucesso!
+            </p>
+            
+            <div style="background: rgba(255, 215, 0, 0.1); border: 1px solid rgba(255, 215, 0, 0.3); border-radius: 8px; padding: 15px; margin-bottom: 20px;">
+                <h4 style="color: #FFD700; margin-bottom: 10px;">Quer receber mensagens também?</h4>
+                <p style="color: #cccccc; font-size: 14px; margin-bottom: 15px;">
+                    Crie sua conta e comece a receber mensagens anônimas!
+                </p>
+                <button class="btn-primary" onclick="window.location.href='register.html'">
+                    Criar Minha Conta
+                </button>
+            </div>
+            
+            <button class="btn-secondary" onclick="closeSuccessModal()">
+                Fechar
+            </button>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+    <script src="mensagens.js"></script>
+    <script src="animations.js"></script>
+</body>
+</html>
